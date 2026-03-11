@@ -1,301 +1,961 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Be My Valentine? 💕</title>
-    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALPHA LEDGER — Prop Firm Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #1a1610;
+  --parchment: #f5f0e8;
+  --cream: #faf7f2;
+  --gold: #c9a84c;
+  --gold-light: #e8c96a;
+  --gold-dim: rgba(201,168,76,0.15);
+  --rust: #c0392b;
+  --forest: #1a6b3c;
+  --charcoal: #2d2926;
+  --warm-mid: #7a6e60;
+  --warm-light: #b8ad9e;
+  --rule: rgba(201,168,76,0.3);
+  --shadow: rgba(26,22,16,0.12);
+}
 
-        body {
-            font-family: 'Quicksand', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #E8E0E9 0%, #D4C4D6 50%, #B39EB5 100%);
-            overflow: hidden;
-            position: relative;
-        }
+* { margin:0; padding:0; box-sizing:border-box; }
 
-        /* Floating hearts background */
-        .heart-bg {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            pointer-events: none;
-        }
+body {
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: 'DM Mono', monospace;
+  min-height: 100vh;
+  cursor: crosshair;
+}
 
-        .floating-heart {
-            position: absolute;
-            font-size: 20px;
-            opacity: 0.15;
-            animation: float 15s infinite ease-in-out;
-        }
+/* Paper texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.6;
+}
 
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(100vh) rotate(0deg);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.15;
-            }
-            90% {
-                opacity: 0.15;
-            }
-            100% {
-                transform: translateY(-100px) rotate(360deg);
-                opacity: 0;
-            }
-        }
+/* ── MASTHEAD ── */
+.masthead {
+  border-bottom: 3px double var(--gold);
+  padding: 1.5rem 3rem 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 1rem;
+  background: var(--cream);
+  position: relative;
+}
 
-        .container {
-            text-align: center;
-            background: white;
-            padding: 60px 50px;
-            border-radius: 30px;
-            box-shadow: 0 20px 60px rgba(179, 158, 181, 0.4);
-            position: relative;
-            z-index: 10;
-            max-width: 500px;
-        }
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 3rem; right: 3rem;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.4;
+}
 
-        h1 {
-            font-family: 'Pacifico', cursive;
-            font-size: 3em;
-            color: #B39EB5;
-            margin-bottom: 20px;
-            text-shadow: 2px 2px 4px rgba(179, 158, 181, 0.3);
-            animation: pulse 2s ease-in-out infinite;
-        }
+.masthead-left {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  color: var(--warm-mid);
+  line-height: 2;
+  text-transform: uppercase;
+}
 
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.05);
-            }
-        }
+.masthead-title {
+  text-align: center;
+}
 
-        .message {
-            font-size: 1.3em;
-            color: #9A7D9D;
-            margin-bottom: 40px;
-            font-weight: 600;
-        }
+.masthead-title h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4.5rem;
+  letter-spacing: 0.12em;
+  line-height: 0.9;
+  color: var(--ink);
+}
 
-        .button-container {
-            display: flex;
-            gap: 30px;
-            justify-content: center;
-            position: relative;
-            min-height: 80px;
-            align-items: center;
-        }
+.masthead-title .sub {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  margin-top: 0.25rem;
+}
 
-        button {
-            font-family: 'Quicksand', sans-serif;
-            font-size: 1.2em;
-            font-weight: 600;
-            padding: 15px 40px;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        }
+.masthead-right {
+  text-align: right;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--warm-mid);
+  line-height: 2;
+  text-transform: uppercase;
+}
 
-        #yesBtn {
-            background: linear-gradient(135deg, #B39EB5, #C4B0C6);
-            color: white;
-            position: relative;
-        }
+.gold-rule {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0;
+}
 
-        #yesBtn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 20px rgba(179, 158, 181, 0.5);
-        }
+/* ── TICKER ── */
+.ticker-bar {
+  background: var(--ink);
+  padding: 0.45rem 0;
+  overflow: hidden;
+  position: relative;
+}
 
-        #noBtn {
-            background: linear-gradient(135deg, #ddd, #bbb);
-            color: #666;
-            position: relative;
-            transition: all 0.3s ease;
-        }
+.ticker-inner {
+  display: flex;
+  gap: 3rem;
+  white-space: nowrap;
+  animation: ticker 25s linear infinite;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+}
 
-        #noBtn:hover {
-            transform: scale(1.05);
-        }
+.ticker-sep { color: var(--warm-mid); }
 
-        .celebration {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.95);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-        }
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
 
-        .celebration.active {
-            display: flex;
-            animation: fadeIn 0.5s ease;
-        }
+/* ── LAYOUT ── */
+.page {
+  display: grid;
+  grid-template-columns: 1fr 2.5fr;
+  gap: 0;
+  min-height: calc(100vh - 180px);
+}
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--ink);
+  color: var(--parchment);
+  padding: 2rem 1.75rem;
+  border-right: 2px solid var(--gold);
+  position: relative;
+}
 
-        .celebration h2 {
-            font-family: 'Pacifico', cursive;
-            font-size: 4em;
-            color: #B39EB5;
-            margin-bottom: 20px;
-            animation: bounce 1s ease infinite;
-        }
+.sidebar::before {
+  content: 'INPUT';
+  position: absolute;
+  top: 1.5rem;
+  right: -1px;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: 'Bebas Neue', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  padding: 0.15rem 0.4rem;
+  transform-origin: right top;
+}
 
-        @keyframes bounce {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-20px);
-            }
-        }
+.sidebar-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-style: italic;
+  color: var(--gold-light);
+  margin-bottom: 0.25rem;
+  line-height: 1.1;
+}
 
-        .celebration .hearts {
-            font-size: 3em;
-            animation: spin 2s linear infinite;
-        }
+.sidebar-sub {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.3);
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(201,168,76,0.2);
+}
 
-        @keyframes spin {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
-        }
+.field-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.35);
+  display: block;
+  margin-bottom: 0.35rem;
+}
 
-        /* Confetti */
-        .confetti {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            background: #B39EB5;
-            animation: confettiFall 3s linear infinite;
-        }
+.field-group { margin-bottom: 1.1rem; }
 
-        @keyframes confettiFall {
-            to {
-                transform: translateY(100vh) rotate(360deg);
-                opacity: 0;
-            }
-        }
-    </style>
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: none;
+  border-bottom: 1px solid rgba(201,168,76,0.3);
+  color: var(--parchment);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  padding: 0.5rem 0.1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  border-radius: 0;
+}
+
+input::placeholder { color: rgba(245,240,232,0.18); }
+input:focus { border-bottom-color: var(--gold); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.section-divider span {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(201,168,76,0.25);
+}
+
+/* Payout rows */
+.payout-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 28px;
+  gap: 0.5rem;
+  align-items: end;
+  margin-bottom: 0.6rem;
+}
+
+.btn-x {
+  background: transparent;
+  border: 1px solid rgba(192,57,43,0.4);
+  color: #c0392b;
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1px;
+}
+
+.btn-x:hover { background: var(--rust); color: #fff; border-color: var(--rust); }
+
+.btn-add-payout {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed rgba(201,168,76,0.35);
+  color: rgba(201,168,76,0.6);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  padding: 0.45rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+.btn-add-payout:hover { border-color: var(--gold); color: var(--gold-light); background: var(--gold-dim); }
+
+.btn-log {
+  width: 100%;
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.2em;
+  padding: 0.9rem;
+  cursor: pointer;
+  margin-top: 1.75rem;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-log::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.btn-log:hover::before { opacity: 0.12; }
+.btn-log:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.4); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+
+.stat-block {
+  padding: 1.5rem 1.75rem;
+  border-right: 1px solid var(--rule);
+  position: relative;
+  overflow: hidden;
+  animation: revealUp 0.5s ease both;
+}
+
+.stat-block:last-child { border-right: none; }
+
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stat-block:nth-child(1) { animation-delay: 0.05s; }
+.stat-block:nth-child(2) { animation-delay: 0.1s; }
+.stat-block:nth-child(3) { animation-delay: 0.15s; }
+.stat-block:nth-child(4) { animation-delay: 0.2s; }
+
+.stat-eyebrow {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--warm-mid);
+  margin-bottom: 0.5rem;
+}
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.stat-num.up { color: var(--forest); }
+.stat-num.down { color: var(--rust); }
+.stat-num.gold { color: var(--gold); }
+
+.stat-caption { font-size: 0.6rem; color: var(--warm-light); margin-top: 0.35rem; letter-spacing: 0.08em; }
+
+/* Charts area */
+.charts-area {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  border-bottom: 1px solid var(--rule);
+  flex: 1;
+}
+
+.chart-pane {
+  padding: 1.5rem 1.75rem;
+  border-right: 1px solid var(--rule);
+  position: relative;
+}
+
+.chart-pane:last-child { border-right: none; }
+
+.pane-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.pane-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.pane-tag {
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--warm-mid);
+}
+
+.pie-wrap {
+  position: relative;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pie-legend {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--warm-mid);
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+.legend-left { display: flex; align-items: center; }
+.legend-val { font-family: 'DM Mono', monospace; color: var(--ink); }
+
+/* Table area */
+.table-area {
+  padding: 1.5rem 1.75rem;
+}
+
+.table-masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.table-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.15em;
+  color: var(--ink);
+}
+
+.table-count {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--warm-mid);
+  text-transform: uppercase;
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--warm-mid);
+  padding: 0 0.75rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+
+tbody td {
+  padding: 0.9rem 0.75rem;
+  font-size: 0.78rem;
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+  vertical-align: middle;
+}
+
+tr:hover td { background: rgba(201,168,76,0.04); }
+
+.firm-name-cell {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  letter-spacing: 0.06em;
+}
+
+.pill-up { background: rgba(26,107,60,0.08); color: var(--forest); border: 1px solid rgba(26,107,60,0.2); }
+.pill-down { background: rgba(192,57,43,0.08); color: var(--rust); border: 1px solid rgba(192,57,43,0.2); }
+
+.mono { font-family: 'DM Mono', monospace; }
+
+.del-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--warm-light);
+  font-size: 0.85rem;
+  transition: color 0.15s;
+  font-family: serif;
+}
+
+.del-btn:hover { color: var(--rust); }
+
+.empty {
+  text-align: center;
+  padding: 3.5rem 2rem;
+  color: var(--warm-light);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.empty em {
+  display: block;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: rgba(201,168,76,0.2);
+  margin-bottom: 0.5rem;
+}
+
+/* Bottom blown chart */
+.bottom-row {
+  padding: 1.5rem 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.bottom-row .pane-header { margin-bottom: 1.25rem; }
+
+/* Animations */
+.fadeIn {
+  animation: revealUp 0.4s ease both;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--parchment); }
+::-webkit-scrollbar-thumb { background: var(--warm-light); }
+</style>
 </head>
 <body>
-    <div class="heart-bg">
-        <div class="floating-heart" style="left: 10%; animation-delay: 0s;">💕</div>
-        <div class="floating-heart" style="left: 20%; animation-delay: 2s;">💖</div>
-        <div class="floating-heart" style="left: 30%; animation-delay: 4s;">💗</div>
-        <div class="floating-heart" style="left: 40%; animation-delay: 1s;">💕</div>
-        <div class="floating-heart" style="left: 50%; animation-delay: 3s;">💖</div>
-        <div class="floating-heart" style="left: 60%; animation-delay: 5s;">💗</div>
-        <div class="floating-heart" style="left: 70%; animation-delay: 2.5s;">💕</div>
-        <div class="floating-heart" style="left: 80%; animation-delay: 4.5s;">💖</div>
-        <div class="floating-heart" style="left: 90%; animation-delay: 1.5s;">💗</div>
+
+<!-- Masthead -->
+<div class="masthead">
+  <div class="masthead-left">
+    EST. 2024<br>
+    PROP TRADING INTELLIGENCE<br>
+    PERSONAL LEDGER
+  </div>
+  <div class="masthead-title">
+    <h1>ALPHA<br>LEDGER</h1>
+    <div class="sub">A Record of Accounts, Losses & Victories</div>
+  </div>
+  <div class="masthead-right">
+    <span id="live-date"></span><br>
+    ISSUE NO. 001<br>
+    PERSONAL USE ONLY
+  </div>
+</div>
+<div class="gold-rule"></div>
+
+<!-- Ticker -->
+<div class="ticker-bar">
+  <div class="ticker-inner" id="tickerInner">
+    <span>TOTAL SPENT <span class="ticker-sep">·</span> <span id="t-spent">$0.00</span></span>
+    <span>TOTAL PAYOUTS <span class="ticker-sep">·</span> <span id="t-pay">$0.00</span></span>
+    <span>NET P&L <span class="ticker-sep">·</span> <span id="t-pnl">$0.00</span></span>
+    <span>FIRMS TRACKED <span class="ticker-sep">·</span> <span id="t-firms">0</span></span>
+    <span>TOTAL EVALS <span class="ticker-sep">·</span> <span id="t-evals">0</span></span>
+    <span>BLOWN ACCOUNTS <span class="ticker-sep">·</span> <span id="t-blown">0</span></span>
+    <span>TOTAL SPENT <span class="ticker-sep">·</span> <span id="t-spent2">$0.00</span></span>
+    <span>TOTAL PAYOUTS <span class="ticker-sep">·</span> <span id="t-pay2">$0.00</span></span>
+    <span>NET P&L <span class="ticker-sep">·</span> <span id="t-pnl2">$0.00</span></span>
+    <span>FIRMS TRACKED <span class="ticker-sep">·</span> <span id="t-firms2">0</span></span>
+    <span>TOTAL EVALS <span class="ticker-sep">·</span> <span id="t-evals2">0</span></span>
+    <span>BLOWN ACCOUNTS <span class="ticker-sep">·</span> <span id="t-blown2">0</span></span>
+  </div>
+</div>
+
+<!-- Page grid -->
+<div class="page">
+
+  <!-- Sidebar form -->
+  <div class="sidebar">
+    <div class="sidebar-heading">Log a<br>Prop Firm</div>
+    <div class="sidebar-sub">Enter account details below</div>
+
+    <div class="field-group">
+      <label class="field-label">Firm Name</label>
+      <input type="text" id="firmName" placeholder="e.g. FTMO, Apex...">
     </div>
 
-    <div class="container">
-        <h1>💝 Be My Valentine? 💝</h1>
-        <p class="message">Will you be my Valentine? 💕</p>
-        <div class="button-container">
-            <button id="yesBtn">Yes! 💕</button>
-            <button id="noBtn">No</button>
+    <div class="section-divider"><span>Eval Accounts</span></div>
+
+    <div class="two-col">
+      <div class="field-group">
+        <label class="field-label">No. Purchased</label>
+        <input type="number" id="evalCount" min="0" placeholder="0">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Cost / Eval $</label>
+        <input type="number" id="evalCost" min="0" placeholder="0.00">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Blown Accounts</label>
+      <input type="number" id="blownCount" min="0" placeholder="0">
+    </div>
+
+    <div class="section-divider"><span>Payouts</span></div>
+
+    <div id="payoutsList">
+      <div class="payout-row">
+        <div class="field-group" style="margin:0">
+          <label class="field-label">Payout #</label>
+          <input type="number" class="payout-num" value="1" min="1">
         </div>
+        <div class="field-group" style="margin:0">
+          <label class="field-label">Amount $</label>
+          <input type="number" class="payout-amt" placeholder="0.00">
+        </div>
+        <button class="btn-x" onclick="removePayout(this)">✕</button>
+      </div>
+    </div>
+    <button class="btn-add-payout" onclick="addPayout()">+ Add Payout Entry</button>
+
+    <button class="btn-log" onclick="addFirm()">Record Entry</button>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-block">
+        <div class="stat-eyebrow">Firms Tracked</div>
+        <div class="stat-num gold" id="s-firms">0</div>
+        <div class="stat-caption">active ledger entries</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-eyebrow">Capital Deployed</div>
+        <div class="stat-num down" id="s-spent">$0</div>
+        <div class="stat-caption">eval + account costs</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-eyebrow">Total Payouts</div>
+        <div class="stat-num up" id="s-pay">$0</div>
+        <div class="stat-caption">gross withdrawals</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-eyebrow">Net Position</div>
+        <div class="stat-num" id="s-pnl">$0</div>
+        <div class="stat-caption" id="s-pnl-cap">break even</div>
+      </div>
     </div>
 
-    <div class="celebration" id="celebration">
-        <h2>Yay! 🎉</h2>
-        <div class="hearts">💕💖💗💕💖💗</div>
-        <p style="font-size: 1.5em; color: #9A7D9D; margin-top: 20px;">I'm so happy! 💕</p>
+    <!-- Charts -->
+    <div class="charts-area">
+      <div class="chart-pane">
+        <div class="pane-header">
+          <div class="pane-title">Expenditure & Recovery by Firm</div>
+          <div class="pane-tag">Bar Chart</div>
+        </div>
+        <canvas id="barChart" height="210"></canvas>
+      </div>
+      <div class="chart-pane">
+        <div class="pane-header">
+          <div class="pane-title">Capital Allocation</div>
+          <div class="pane-tag">Doughnut</div>
+        </div>
+        <div class="pie-wrap">
+          <canvas id="pieChart"></canvas>
+        </div>
+        <div class="pie-legend" id="pieLegend">
+          <div class="legend-row"><span style="color:var(--warm-light);font-size:0.65rem;letter-spacing:0.1em">No data yet</span></div>
+        </div>
+      </div>
     </div>
 
-    <script>
-        const noBtn = document.getElementById('noBtn');
-        const yesBtn = document.getElementById('yesBtn');
-        const celebration = document.getElementById('celebration');
-        const container = document.querySelector('.button-container');
+    <!-- Blown rate -->
+    <div class="bottom-row">
+      <div class="pane-header">
+        <div class="pane-title">Blown Account Rate</div>
+        <div class="pane-tag">% of evals purchased</div>
+      </div>
+      <canvas id="blownChart" height="120"></canvas>
+    </div>
 
-        // Function to move the No button to a random position
-        function moveButton() {
-            const containerRect = container.getBoundingClientRect();
-            const btnRect = noBtn.getBoundingClientRect();
-            
-            // Calculate maximum positions to keep button in viewport
-            const maxX = window.innerWidth - btnRect.width - 40;
-            const maxY = window.innerHeight - btnRect.height - 40;
-            
-            // Generate random position
-            const randomX = Math.random() * maxX;
-            const randomY = Math.random() * maxY;
-            
-            // Apply position
-            noBtn.style.position = 'fixed';
-            noBtn.style.left = randomX + 'px';
-            noBtn.style.top = randomY + 'px';
-        }
+  </div>
+</div>
 
-        // Move button on mouseover (desktop)
-        noBtn.addEventListener('mouseenter', moveButton);
+<!-- Firm table — full width -->
+<div class="table-area" style="background:var(--cream); border-top: 2px solid var(--ink);">
+  <div class="table-masthead">
+    <div class="table-title">The Ledger</div>
+    <div class="table-count" id="row-count">0 entries recorded</div>
+  </div>
+  <div id="tableWrap">
+    <div class="empty">
+      <em>—</em>
+      No entries in the ledger yet.<br>Log your first prop firm using the form.
+    </div>
+  </div>
+</div>
 
-        // Move button on touchstart (mobile)
-        noBtn.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            moveButton();
-        });
+<script>
+let firms = [];
+let bar, pie, blown;
 
-        // Prevent click on No button (extra safety)
-        noBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            moveButton();
-        });
+document.getElementById('live-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'long',day:'numeric'});
 
-        // Yes button celebration
-        yesBtn.addEventListener('click', () => {
-            celebration.classList.add('active');
-            
-            // Create confetti
-            for (let i = 0; i < 50; i++) {
-                setTimeout(() => {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti';
-                    confetti.style.left = Math.random() * 100 + '%';
-                    confetti.style.top = '-10px';
-                    confetti.style.background = ['#B39EB5', '#C4B0C6', '#D4C4D6', '#9A7D9D'][Math.floor(Math.random() * 4)];
-                    confetti.style.animationDelay = Math.random() * 2 + 's';
-                    celebration.appendChild(confetti);
-                }, i * 30);
-            }
-        });
-    </script>
+function addPayout() {
+  const list = document.getElementById('payoutsList');
+  const n = list.children.length + 1;
+  const d = document.createElement('div');
+  d.className = 'payout-row';
+  d.innerHTML = `
+    <div class="field-group" style="margin:0"><label class="field-label">Payout #</label>
+      <input type="number" class="payout-num" value="${n}" min="1"></div>
+    <div class="field-group" style="margin:0"><label class="field-label">Amount $</label>
+      <input type="number" class="payout-amt" placeholder="0.00"></div>
+    <button class="btn-x" onclick="removePayout(this)">✕</button>`;
+  list.appendChild(d);
+}
+
+function removePayout(btn) {
+  const list = document.getElementById('payoutsList');
+  if (list.children.length > 1) btn.closest('.payout-row').remove();
+}
+
+function addFirm() {
+  const name = document.getElementById('firmName').value.trim();
+  if (!name) { document.getElementById('firmName').focus(); return; }
+  const evalCount = +document.getElementById('evalCount').value || 0;
+  const evalCost  = +document.getElementById('evalCost').value  || 0;
+  const blownAmt  = +document.getElementById('blownCount').value || 0;
+
+  const payouts = [];
+  document.querySelectorAll('.payout-row').forEach(r => {
+    const amt = +r.querySelector('.payout-amt').value || 0;
+    if (amt > 0) payouts.push(amt);
+  });
+
+  const totalSpent  = evalCount * evalCost;
+  const totalPayout = payouts.reduce((a,b)=>a+b,0);
+  firms.push({ name, evalCount, evalCost, totalSpent, blownAmt, payouts, totalPayout, net: totalPayout - totalSpent });
+
+  // Reset
+  document.getElementById('firmName').value='';
+  document.getElementById('evalCount').value='';
+  document.getElementById('evalCost').value='';
+  document.getElementById('blownCount').value='';
+  document.getElementById('payoutsList').innerHTML=`
+    <div class="payout-row">
+      <div class="field-group" style="margin:0"><label class="field-label">Payout #</label>
+        <input type="number" class="payout-num" value="1" min="1"></div>
+      <div class="field-group" style="margin:0"><label class="field-label">Amount $</label>
+        <input type="number" class="payout-amt" placeholder="0.00"></div>
+      <button class="btn-x" onclick="removePayout(this)">✕</button></div>`;
+
+  render();
+}
+
+function deleteFirm(i) { firms.splice(i,1); render(); }
+
+const $ = s => document.querySelector(s);
+const fmt = n => '$' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function render() {
+  const spent   = firms.reduce((s,f)=>s+f.totalSpent,0);
+  const payouts = firms.reduce((s,f)=>s+f.totalPayout,0);
+  const net     = payouts - spent;
+
+  // Stats
+  $('#s-firms').textContent = firms.length;
+  $('#s-spent').textContent = fmt(spent);
+  $('#s-pay').textContent   = fmt(payouts);
+  const pnlEl = $('#s-pnl');
+  pnlEl.textContent = (net>=0?'+':'-') + fmt(net);
+  pnlEl.className   = 'stat-num ' + (net>0?'up':net<0?'down':'');
+  $('#s-pnl-cap').textContent = net>0?'in profit':net<0?'in the red':'break even';
+
+  // Ticker
+  ['t-spent','t-spent2'].forEach(id=>document.getElementById(id).textContent=fmt(spent));
+  ['t-pay','t-pay2'].forEach(id=>document.getElementById(id).textContent=fmt(payouts));
+  ['t-pnl','t-pnl2'].forEach(id=>document.getElementById(id).textContent=(net>=0?'+':'-')+fmt(net));
+  ['t-firms','t-firms2'].forEach(id=>document.getElementById(id).textContent=firms.length);
+  ['t-evals','t-evals2'].forEach(id=>document.getElementById(id).textContent=firms.reduce((s,f)=>s+f.evalCount,0));
+  ['t-blown','t-blown2'].forEach(id=>document.getElementById(id).textContent=firms.reduce((s,f)=>s+f.blownAmt,0));
+
+  renderTable();
+  renderBar();
+  renderPie(spent, payouts);
+  renderBlown();
+}
+
+function renderTable() {
+  const wrap = $('#tableWrap');
+  $('#row-count').textContent = firms.length + ' entr' + (firms.length===1?'y':'ies') + ' recorded';
+  if (!firms.length) {
+    wrap.innerHTML='<div class="empty"><em>—</em>No entries in the ledger yet.<br>Log your first prop firm using the form.</div>';
+    return;
+  }
+  wrap.innerHTML = `<table>
+    <thead><tr>
+      <th>Firm</th><th>Evals</th><th>Cost/Eval</th><th>Total Spent</th>
+      <th>Blown</th><th>Payouts</th><th>Total Payout</th><th>Net</th><th></th>
+    </tr></thead>
+    <tbody>
+    ${firms.map((f,i)=>`<tr class="fadeIn">
+      <td class="firm-name-cell">${f.name}</td>
+      <td class="mono">${f.evalCount}</td>
+      <td class="mono">${fmt(f.evalCost)}</td>
+      <td class="mono" style="color:var(--rust)">${fmt(f.totalSpent)}</td>
+      <td class="mono">${f.blownAmt}</td>
+      <td class="mono">${f.payouts.length}</td>
+      <td class="mono" style="color:var(--forest)">${fmt(f.totalPayout)}</td>
+      <td><span class="pill ${f.net>=0?'pill-up':'pill-down'}">${f.net>=0?'▲':'▼'} ${fmt(f.net)}</span></td>
+      <td><button class="del-btn" onclick="deleteFirm(${i})">✕</button></td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+const PALETTE = {
+  rust:   { bg:'rgba(192,57,43,0.75)',  border:'#c0392b' },
+  forest: { bg:'rgba(26,107,60,0.75)',  border:'#1a6b3c' },
+  gold:   { bg:'rgba(201,168,76,0.75)', border:'#c9a84c' },
+  ink:    { bg:'rgba(26,22,16,0.7)',    border:'#1a1610' },
+};
+
+const CH_OPT = {
+  responsive:true, maintainAspectRatio:true,
+  plugins:{ legend:{ display:false } },
+};
+
+function renderBar() {
+  const ctx = document.getElementById('barChart').getContext('2d');
+  if (bar) bar.destroy();
+  bar = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels: firms.map(f=>f.name),
+      datasets:[
+        { label:'Spent', data:firms.map(f=>f.totalSpent),
+          backgroundColor:PALETTE.rust.bg, borderColor:PALETTE.rust.border, borderWidth:1 },
+        { label:'Payout', data:firms.map(f=>f.totalPayout),
+          backgroundColor:PALETTE.forest.bg, borderColor:PALETTE.forest.border, borderWidth:1 },
+      ]
+    },
+    options:{
+      ...CH_OPT,
+      scales:{
+        x:{ ticks:{color:'#b8ad9e',font:{family:'DM Mono',size:10}}, grid:{color:'rgba(201,168,76,0.1)'} },
+        y:{ ticks:{color:'#b8ad9e',font:{family:'DM Mono',size:10},callback:v=>'$'+v.toLocaleString()},
+            grid:{color:'rgba(201,168,76,0.1)'} }
+      },
+      plugins:{
+        legend:{display:true,labels:{color:'#7a6e60',font:{family:'DM Mono',size:10},boxWidth:10,padding:14}}
+      }
+    }
+  });
+}
+
+function renderPie(spent, payouts) {
+  const ctx = document.getElementById('pieChart').getContext('2d');
+  if (pie) pie.destroy();
+  const legend = document.getElementById('pieLegend');
+
+  if (!spent && !payouts) {
+    legend.innerHTML='<div class="legend-row"><span style="color:var(--warm-light);font-size:0.65rem">No data yet</span></div>';
+    return;
+  }
+
+  pie = new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:['Deployed','Recovered'],
+      datasets:[{
+        data:[spent, payouts],
+        backgroundColor:[PALETTE.rust.bg, PALETTE.forest.bg],
+        borderColor:[PALETTE.rust.border, PALETTE.forest.border],
+        borderWidth:2, hoverOffset:5
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true, cutout:'68%',
+      plugins:{ legend:{display:false},
+        tooltip:{ callbacks:{ label: c=>' '+fmt(c.parsed) } } }
+    }
+  });
+
+  legend.innerHTML = `
+    <div class="legend-row">
+      <div class="legend-left"><div class="legend-swatch" style="background:${PALETTE.rust.border}"></div>Capital Deployed</div>
+      <div class="legend-val">${fmt(spent)}</div>
+    </div>
+    <div class="legend-row">
+      <div class="legend-left"><div class="legend-swatch" style="background:${PALETTE.forest.border}"></div>Recovered</div>
+      <div class="legend-val">${fmt(payouts)}</div>
+    </div>`;
+}
+
+function renderBlown() {
+  const ctx = document.getElementById('blownChart').getContext('2d');
+  if (blown) blown.destroy();
+  const rates = firms.map(f=>f.evalCount>0?Math.round(f.blownAmt/f.evalCount*100):0);
+  blown = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels: firms.map(f=>f.name),
+      datasets:[{
+        label:'Blown %',
+        data: rates,
+        backgroundColor: rates.map(r=>r>60?PALETTE.rust.bg:r>30?PALETTE.gold.bg:PALETTE.forest.bg),
+        borderColor:     rates.map(r=>r>60?PALETTE.rust.border:r>30?PALETTE.gold.border:PALETTE.forest.border),
+        borderWidth:1,
+      }]
+    },
+    options:{
+      ...CH_OPT,
+      scales:{
+        x:{ ticks:{color:'#b8ad9e',font:{family:'DM Mono',size:10}}, grid:{color:'rgba(201,168,76,0.1)'} },
+        y:{ min:0,max:100,
+            ticks:{color:'#b8ad9e',font:{family:'DM Mono',size:10},callback:v=>v+'%'},
+            grid:{color:'rgba(201,168,76,0.1)'} }
+      }
+    }
+  });
+}
+
+// Seed data
+firms = [
+  { name:'FTMO',        evalCount:4, evalCost:155, totalSpent:620,  blownAmt:2, payouts:[1200,850],  totalPayout:2050, net:1430 },
+  { name:'Apex',        evalCount:6, evalCost:99,  totalSpent:594,  blownAmt:3, payouts:[500],       totalPayout:500,  net:-94  },
+  { name:'MyFundedFX',  evalCount:3, evalCost:135, totalSpent:405,  blownAmt:1, payouts:[],          totalPayout:0,    net:-405 },
+  { name:'The5ers',     evalCount:2, evalCost:175, totalSpent:350,  blownAmt:0, payouts:[750,1100],  totalPayout:1850, net:1500 },
+];
+render();
+</script>
 </body>
 </html>
